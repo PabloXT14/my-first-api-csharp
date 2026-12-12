@@ -7,19 +7,6 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 // builder.Services.AddSwaggerGen();
 
-// Getting values from appsettings.json
-var host = builder.Configuration["Database:Host"];
-var host2 = builder.Configuration.GetSection("Database").GetSection("Host").Value;
-
-var port = builder.Configuration["Database:Port"];
-var port2 = builder.Configuration.GetValue<int>("Database:Port");
-
-var name = builder.Configuration["Database:Name"];
-
-var databaseConfig = builder.Configuration.GetSection("Database").Get<DatabaseConfig>();
-
-var unknownValue = builder.Configuration["Database:UnknownValue"]; // This will return null if the key does not exist
-
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
