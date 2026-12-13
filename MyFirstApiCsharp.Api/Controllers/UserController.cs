@@ -7,6 +7,8 @@ namespace MyFirstApiCsharp.Api.Controllers;
 public class UserController : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType(typeof(List<ResponseUser>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
     public IActionResult GetUsers()
     {
         var users = new List<ResponseUser>
