@@ -6,17 +6,34 @@ namespace MyFirstApiCsharp.Api.Controllers;
 [Route("api/[controller]")]
 public class UserController : ControllerBase
 {
+    private static readonly List<ResponseUser> Users =
+    [
+        new() { Id = 1, Name = "John Doe", Email = "john.doe@example.com" },
+        new() { Id = 2, Name = "Jane Smith", Email = "jane.smith@example.com" }
+    ];
+
+
     [HttpGet]
     [ProducesResponseType(typeof(List<ResponseUser>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
     public IActionResult GetUsers()
     {
-        var users = new List<ResponseUser>
-        {
-            new() { Id = 1, Name = "John Doe", Email = "john.doe@example.com" },
-            new() { Id = 2, Name = "Jane Smith", Email = "jane.smith@example.com" }
-        };
+        return Ok(Users);
+    }
 
-        return Ok(users);
+    [HttpGet("{id}")]
+    [ProducesResponseType(typeof(ResponseUser), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+    public IActionResult GetUserById(int id, string search = null)
+    {
+        // id = route parameter (required), search = query parameter (optional)
+
+        var user = Users.FirstOrDefault(u => u.Id == id);
+        if (user == null)
+        {
+            return NotFound("User not found");
+        }
+
+        return Ok(user);
     }
 }
