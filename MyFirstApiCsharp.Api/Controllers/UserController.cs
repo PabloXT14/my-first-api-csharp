@@ -24,9 +24,15 @@ public class UserController : ControllerBase
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(ResponseUser), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
-    public IActionResult GetUserById(int id, string search = null)
+    public IActionResult GetUserById(
+        [FromRoute] int id,
+        [FromHeader(Name = "Authorization")] string token,
+        [FromQuery] string? search = null
+    )
     {
         // id = route parameter (required), search = query parameter (optional)
+
+        Console.WriteLine($"Authorization token: {token}");
 
         var user = Users.FirstOrDefault(u => u.Id == id);
         if (user == null)
