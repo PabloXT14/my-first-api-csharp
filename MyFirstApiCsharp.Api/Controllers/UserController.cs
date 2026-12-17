@@ -1,4 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using MyFirstApiCsharp.Api.Communication.Requests;
+using MyFirstApiCsharp.Api.Communication.Responses;
+using MyFirstApiCsharp.Api.Entities;
 
 namespace MyFirstApiCsharp.Api.Controllers;
 
@@ -6,11 +9,7 @@ namespace MyFirstApiCsharp.Api.Controllers;
 [Route("api/[controller]")]
 public class UserController : ControllerBase
 {
-    private static readonly List<ResponseUser> Users =
-    [
-        new() { Id = 1, Name = "John Doe", Email = "john.doe@example.com" },
-        new() { Id = 2, Name = "Jane Smith", Email = "jane.smith@example.com" }
-    ];
+    private static readonly List<User> Users = [];
 
 
     [HttpGet]
@@ -41,5 +40,32 @@ public class UserController : ControllerBase
         }
 
         return Ok(user);
+    }
+
+    [HttpPost]
+    [ProducesResponseType(typeof(ResponseRegisterUser), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    public IActionResult CreateUser([FromBody] RequestRegisterUserJson requestUser)
+    {
+        if (string.IsNullOrWhiteSpace(requestUser.Name) || string.IsNullOrWhiteSpace(requestUser.Email))
+        {
+            return BadRequest("Name and Email are required");
+        }
+
+        var newUser = new User
+        {
+            Id = Users.Count + 1,
+            Name = requestUser.Name,
+            Email = requestUser.Email,
+            Password = requestUser.Password
+        };
+
+        Users.Add(newUser);
+
+        return Created(string.Empty, new ResponseRegisterUser
+        {
+            Id = newUser.Id,
+            Name = newUser.Name
+        });
     }
 }

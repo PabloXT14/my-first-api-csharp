@@ -1,4 +1,4 @@
-namespace MyFirstApiCsharp.Api;
+namespace MyFirstApiCsharp.Api.Communication.Responses;
 
 public class ResponseUser
 {
