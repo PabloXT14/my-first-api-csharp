@@ -68,4 +68,24 @@ public class UserController : ControllerBase
             Name = newUser.Name
         });
     }
+
+    [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
+    public IActionResult UpdateUser([FromRoute] int id, [FromBody] RequestUpdateUserProfileJson requestUser)
+    {
+        var user = Users.FirstOrDefault(u => u.Id == id);
+        if (user == null)
+        {
+            return NotFound(new ResponseErrorJson { Error = "User not found" });
+        }
+
+        var name = !string.IsNullOrWhiteSpace(requestUser.Name) ? requestUser.Name : user.Name;
+        var email = !string.IsNullOrWhiteSpace(requestUser.Email) ? requestUser.Email : user.Email;
+
+        user.Name = name;
+        user.Email = email;
+
+        return NoContent();
+    }
 }
