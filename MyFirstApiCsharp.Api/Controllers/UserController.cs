@@ -14,7 +14,7 @@ public class UserController : ControllerBase
 
     [HttpGet]
     [ProducesResponseType(typeof(List<ResponseUser>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status400BadRequest)]
     public IActionResult GetUsers()
     {
         return Ok(Users);
@@ -22,7 +22,7 @@ public class UserController : ControllerBase
 
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(ResponseUser), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
     public IActionResult GetUserById(
         [FromRoute] int id,
         [FromHeader(Name = "Authorization")] string token,
@@ -36,7 +36,7 @@ public class UserController : ControllerBase
         var user = Users.FirstOrDefault(u => u.Id == id);
         if (user == null)
         {
-            return NotFound("User not found");
+            return NotFound(new ResponseErrorJson { Errors = ["User not found"] });
         }
 
         return Ok(user);
@@ -44,12 +44,32 @@ public class UserController : ControllerBase
 
     [HttpPost]
     [ProducesResponseType(typeof(ResponseRegisterUser), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status400BadRequest)]
     public IActionResult CreateUser([FromBody] RequestRegisterUserJson requestUser)
     {
-        if (string.IsNullOrWhiteSpace(requestUser.Name) || string.IsNullOrWhiteSpace(requestUser.Email))
+        var validationErrors = new List<string>();
+
+        if (string.IsNullOrWhiteSpace(requestUser.Name)
+            || string.IsNullOrWhiteSpace(requestUser.Email)
+            || string.IsNullOrWhiteSpace(requestUser.Password)
+        )
         {
-            return BadRequest("Name and Email are required");
+            validationErrors.Add("Name, Email, and Password are required fields.");
+        }
+
+        if (Users.Any(u => u.Email == requestUser.Email))
+        {
+            validationErrors.Add("Email already exists.");
+        }
+
+        if (requestUser.Password.Length < 6)
+        {
+            validationErrors.Add("Password must be at least 6 characters long.");
+        }
+
+        if (validationErrors.Any())
+        {
+            return BadRequest(new ResponseErrorJson { Errors = validationErrors });
         }
 
         var newUser = new User
@@ -77,7 +97,7 @@ public class UserController : ControllerBase
         var user = Users.FirstOrDefault(u => u.Id == id);
         if (user == null)
         {
-            return NotFound(new ResponseErrorJson { Error = "User not found" });
+            return NotFound(new ResponseErrorJson { Errors = ["User not found"] });
         }
 
         var name = !string.IsNullOrWhiteSpace(requestUser.Name) ? requestUser.Name : user.Name;
@@ -85,6 +105,36 @@ public class UserController : ControllerBase
 
         user.Name = name;
         user.Email = email;
+
+        return NoContent();
+    }
+
+    [HttpPut("{id}/password")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
+    public IActionResult UpdateUserPassword(
+        [FromRoute] int id,
+        [FromBody] RequestUpdateUserPasswordJson requestUser
+    )
+    {
+        var user = Users.FirstOrDefault(u => u.Id == id);
+        if (user == null)
+        {
+            return NotFound(new ResponseErrorJson { Errors = ["User not found"] });
+        }
+
+        if (user.Password != requestUser.CurrentPassword)
+        {
+            return BadRequest(new ResponseErrorJson { Errors = ["Current password is incorrect"] });
+        }
+
+        if (requestUser.NewPassword.Length < 6)
+        {
+            return BadRequest(new ResponseErrorJson { Errors = ["New password must be at least 6 characters long"] });
+        }
+
+        user.Password = requestUser.NewPassword;
 
         return NoContent();
     }
@@ -97,7 +147,7 @@ public class UserController : ControllerBase
         var user = Users.FirstOrDefault(u => u.Id == id);
         if (user == null)
         {
-            return NotFound(new ResponseErrorJson { Error = "User not found" });
+            return NotFound(new ResponseErrorJson { Errors = ["User not found"] });
         }
 
         Users.Remove(user);
