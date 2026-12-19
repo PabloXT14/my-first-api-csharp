@@ -88,4 +88,20 @@ public class UserController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
+    public IActionResult DeleteUser([FromRoute] int id)
+    {
+        var user = Users.FirstOrDefault(u => u.Id == id);
+        if (user == null)
+        {
+            return NotFound(new ResponseErrorJson { Error = "User not found" });
+        }
+
+        Users.Remove(user);
+
+        return NoContent();
+    }
 }
