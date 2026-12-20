@@ -5,9 +5,7 @@ using MyFirstApiCsharp.Api.Entities;
 
 namespace MyFirstApiCsharp.Api.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
-public class UserController : ControllerBase
+public class UserController : MyFirstApiCsharpBaseController
 {
     private static readonly List<User> Users = [];
 
