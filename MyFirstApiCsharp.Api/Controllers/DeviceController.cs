@@ -8,6 +8,8 @@ public class DeviceController : MyFirstApiCsharpBaseController
     [HttpGet]
     public IActionResult GetDevice()
     {
+        // var device = new Device(); // This line will cause a compilation error because Device is an abstract class and cannot be instantiated directly.
+
         var laptop = new Laptop();
 
         // var x = laptop.IsConnected(); // This line will cause a compilation error because IsConnected is protected and cannot be accessed from here.
