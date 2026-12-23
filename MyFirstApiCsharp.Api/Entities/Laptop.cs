@@ -17,4 +17,9 @@ public class Laptop : Device
 
         return "Unknown";
     }
+
+    public override string Greeting()
+    {
+        return base.Greeting() + " from Laptop!";
+    }
 }

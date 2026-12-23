@@ -16,6 +16,10 @@ public class DeviceController : MyFirstApiCsharpBaseController
 
         var model = laptop.GetModel();
 
+        var message = laptop.Greeting(); // This line will call the overridden Greeting method in the Laptop class.
+
+        Console.WriteLine(message); // This will output: "Hello! from Laptop!"
+
         return Ok(model);
     }
 }
