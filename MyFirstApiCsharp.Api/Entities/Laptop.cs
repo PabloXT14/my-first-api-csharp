@@ -1,6 +1,7 @@
 namespace MyFirstApiCsharp.Api.Entities;
 
-public class Laptop : Device
+// sealed: A sealed class cannot be inherited. This means that no other class can derive from a sealed class. In this case, the Laptop class is sealed, so it cannot be used as a base class for any other class.
+public sealed class Laptop : Device
 {
     public override string Name => "Laptop";
 
