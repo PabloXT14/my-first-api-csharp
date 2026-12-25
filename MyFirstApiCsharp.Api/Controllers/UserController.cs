@@ -15,7 +15,19 @@ public class UserController : MyFirstApiCsharpBaseController
     [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status400BadRequest)]
     public IActionResult GetUsers()
     {
-        return Ok(Users);
+        var customKey = GetCustomKey();
+
+        return Ok(new
+        {
+            Message = "Users retrieved successfully",
+            Key = customKey,
+            Users = Users.Select(u => new ResponseUser
+            {
+                Id = u.Id,
+                Name = u.Name,
+                Email = u.Email
+            }).ToList()
+        });
     }
 
     [HttpGet("{id}")]
